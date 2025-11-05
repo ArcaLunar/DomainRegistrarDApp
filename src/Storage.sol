@@ -47,6 +47,16 @@ contract DomainStorage is ERC721URIStorage {
         return domainID;
     }
 
+    /// @notice Register a domain if not already registered, or retrieve the existing token ID.
+    /// @param owner: The address of the domain owner.
+    function registerOrRetrieveDomain(address owner, string memory name) public validAddress(owner) returns (uint256) {
+        uint256 tokenID = queryIDByName(name);
+        if (tokenID == 0) {
+            tokenID = this.registerDomainFor(owner, name);
+        }
+        return tokenID;
+    }
+
     /// @notice Transfer a domain from one owner to another.
     /// 	Note: This method always approves the contract to transfer the token on behalf of the current owner.
     /// @param from: The current owner of the domain.
@@ -63,8 +73,8 @@ contract DomainStorage is ERC721URIStorage {
         emit DomainTransferred(tokenID, from, to, domain_name);
     }
 
-	/// @notice Resolve a domain name to its owner's address.
-	/// @param name: The domain name to resolve.
+    /// @notice Resolve a domain name to its owner's address.
+    /// @param name: The domain name to resolve.
     function resolve(string memory name) external view returns (address) {
         string memory normalized = DomainFormatter.normalize(name);
         bytes32 key = keccak256(bytes(normalized));
@@ -73,17 +83,26 @@ contract DomainStorage is ERC721URIStorage {
         return ownerOf(tokenID);
     }
 
-	/// @notice Reverse resolve an owner's address to their domain names.
-	/// @param owner: The address of the domain owner.
-	function reverseResolve(address owner) external view returns (string[] memory) {
-		return reverse_records[owner];
-	}
+    /// @notice Reverse resolve an owner's address to their domain names.
+    /// @param owner: The address of the domain owner.
+    function reverseResolve(address owner) external view returns (string[] memory) {
+        return reverse_records[owner];
+    }
 
     /* ========== VIEW FUNCTIONS ========== */
 
     /// @notice Get the total number of registered domains.
     function totalDomains() external view returns (uint256) {
         return domainID;
+    }
+
+    /// @notice Query the token ID associated with a domain name.
+    /// @param name: The domain name to query.
+    /// @return tokenID: The token ID of the domain, or 0 if not registered.
+    function queryIDByName(string memory name) public view returns (uint256) {
+        string memory normalized = DomainFormatter.normalize(name);
+        bytes32 key = keccak256(bytes(normalized));
+        return domain_to_tokenID[key];
     }
 
     /* ========== HELPER FUNCTIONS ========== */
