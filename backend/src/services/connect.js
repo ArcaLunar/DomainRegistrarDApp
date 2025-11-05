@@ -19,7 +19,7 @@ let auctionHost; // connect to auction contract
  * Ensure connection to AuctionHost contract
  * @returns {Object} An object containing the provider and `AuctionHost` instance.
  */
-function connectToAuction() {
+function connectToAuctionHost() {
     if (!provider) provider = new JsonRpcProvider(env.RPC_URL);
 
     if (!auctionHost) {
@@ -39,5 +39,20 @@ function connectToAuction() {
     return { provider, auctionHost };
 }
 
+function connectToAuction(address) {
+    if (!provider) provider = new JsonRpcProvider(env.RPC_URL);
+
+    var auctionContract;
+    const abiPath = env.AUCTION_CONTRACT_PATH; // guaranteed to exist
+    if (!existsSync(abiPath)) {
+        throw new Error("BlindAuction ABI not found. Run `yarn compile` first.");
+    }
+
+    const abi = JSON.parse(readFileSync(abiPath, "utf-8"));
+    auctionContract = new Contract(address, abi, provider);
+
+    return auctionContract;
+}
+
 // Exporting for use in other modules
-export { connectToAuction, provider, auctionHost };
+export { connectToAuctionHost, connectToAuction };
