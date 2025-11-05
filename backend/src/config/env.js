@@ -1,4 +1,4 @@
-import * as fs from "fs-extra";
+import { existsSync } from "fs";
 import path from "path";
 import dotenv from "dotenv";
 
@@ -14,10 +14,15 @@ const DEFAULTS = {
  * @param {String} env_path 
  */
 function loadEnv(env_path) {
-    const resolvedPath = env_path || path.join(process.cwd(), ".env");
+    const resolvedPath = env_path ? path.resolve(env_path) : path.join(process.cwd(), ".env");
 
-    if (fs.existsSync(resolvedPath)) dotenv.config({ path: resolvedPath });
+    if (existsSync(resolvedPath)) dotenv.config({ path: resolvedPath });
     else dotenv.config();
+
+    return {
+        ...DEFAULTS,
+        ...process.env,
+    };
 }
 
 export { loadEnv };
