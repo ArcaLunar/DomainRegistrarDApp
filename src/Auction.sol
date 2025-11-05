@@ -125,8 +125,9 @@ contract BlindAuction is ReentrancyGuard {
     /// @notice Finish the auction and transfer the highest bid to the beneficiary.
     ///     Note: This method handles the case where this auction fails.
     ///         In addition, in case someone forgets to reveal their bids, this method refunds all unrevealed amount.
+    ///         The money transfer to the beneficiary is done in this method.
     /// @return success Whether the auction was successfully finished (i.e. price > 0 and a valid winner)
-    function finishAuction() external onlyAfter(revealEnd) notEnded returns (bool) {
+    function finishAuction() external onlyAfter(revealEnd) notEnded nonReentrant returns (bool) {
         // refund all unrevealed bids
         for (uint256 i = 0; i < bidders.length; i++) {
             address bidder = bidders[i];
