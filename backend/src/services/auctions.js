@@ -1,4 +1,4 @@
-import { connectToAuction } from "./blockchain.js";
+import { connectToAuctionHost } from "./blockchain.js";
 
 /**
  * Formulates the auction summary for display.
@@ -25,7 +25,7 @@ function formulateAuctionSummary(summary) {
  * Fetches all auctions ever created.
  */
 async function getAllAuctions() {
-    const { auctionHost } = connectToAuction();
+    const { auctionHost } = connectToAuctionHost();
     const summaries = await auctionHost.listAllAuctions();
     return summaries.map(formulateAuctionSummary);
 }
@@ -34,7 +34,7 @@ async function getAllAuctions() {
  * Fetches all ongoing auctions.
  */
 async function getOngoingAuctions() {
-    const { auctionHost } = connectToAuction();
+    const { auctionHost } = connectToAuctionHost();
     const summaries = await auctionHost.listOngoingAuctions();
     return summaries.map(formulateAuctionSummary);
 }
