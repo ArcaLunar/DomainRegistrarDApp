@@ -9,6 +9,8 @@ contract BlindAuction is ReentrancyGuard {
 
     // tracking bids by bidders' address
     mapping(address => Bid[]) public history;
+    // track bidders
+    address[] private bidders;
     // tracking pending refunds due to overbids
     mapping(address => uint256) public pendingRefunds;
     // beneficiary of the auction
@@ -90,6 +92,7 @@ contract BlindAuction is ReentrancyGuard {
     /// @param _blindedBid The keccak256 hash of the bid details, which is computed at the client side.
     function bid(bytes32 _blindedBid) external payable duringCommitPhase {
         history[msg.sender].push(Bid({blindedBid: _blindedBid, deposit: msg.value}));
+        _addBidder(msg.sender);
         emit ReceivedBid(msg.sender, _blindedBid, msg.value);
     }
 
@@ -121,8 +124,29 @@ contract BlindAuction is ReentrancyGuard {
 
     /// @notice Finish the auction and transfer the highest bid to the beneficiary.
     ///     Note: This method handles the case where this auction fails.
+    ///         In addition, in case someone forgets to reveal their bids, this method refunds all unrevealed amount.
     /// @return success Whether the auction was successfully finished (i.e. price > 0 and a valid winner)
     function finishAuction() external onlyAfter(revealEnd) notEnded returns (bool) {
+        // refund all unrevealed bids
+        for (uint256 i = 0; i < bidders.length; i++) {
+            address bidder = bidders[i];
+            Bid[] storage bids = history[bidder];
+            uint256 len = bids.length;
+            uint256 refund = 0;
+
+            for (uint256 j = 0; j < len; j++) {
+                if (bids[j].blindedBid != bytes32(0)) {
+                    refund += bids[j].deposit;
+                    bids[j].blindedBid = bytes32(0);
+                    bids[j].deposit = 0;
+                }
+            }
+
+            if (refund > 0) {
+                pendingRefunds[bidder] += refund;
+            }
+        }
+
         if (highestBidder != address(0)) {
             (bool success,) = beneficiary.call{value: highestBid}("");
             require(success, "Transfer failed");
@@ -195,5 +219,16 @@ contract BlindAuction is ReentrancyGuard {
         highestBid = value;
         highestBidder = payable(bidder);
         return true;
+    }
+
+    /// @notice Add a bidder to the bidders list if not already present.
+    /// @param bidder The address of the bidder to add.
+    function _addBidder(address bidder) internal {
+        for (uint256 i = 0; i < bidders.length; i++) {
+            if (bidders[i] == bidder) {
+                return; // already exists
+            }
+        }
+        bidders.push(bidder);
     }
 }
