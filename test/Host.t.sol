@@ -159,7 +159,7 @@ contract HostTest is Test {
         assertEq(summary.auction, auctionAddr);
 
         assertEq(domainStorage.ownerOf(tokenID), BENEFICIARY);
-        AuctionSummary[] memory summaries = host.listAllAuctions();
+        AuctionSummary[] memory summaries = host.listOngoingAuctions();
         assertEq(summaries.length, 0);
     }
 
@@ -205,7 +205,7 @@ contract HostTest is Test {
         assertEq(domainStorage.ownerOf(tokenID), BIDDER_ONE);
         assertEq(BENEFICIARY.balance - beneficiaryBalanceBefore, 5 ether);
 
-        AuctionSummary[] memory summaries = host.listAllAuctions();
+        AuctionSummary[] memory summaries = host.listOngoingAuctions();
         assertEq(summaries.length, 0);
     }
 
@@ -218,7 +218,7 @@ contract HostTest is Test {
         host.finalizeAuction("name");
 
         assertEq(domainStorage.ownerOf(tokenID), BENEFICIARY);
-        AuctionSummary[] memory summaries = host.listAllAuctions();
+        AuctionSummary[] memory summaries = host.listOngoingAuctions();
         assertEq(summaries.length, 0);
     }
 

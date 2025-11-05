@@ -172,6 +172,20 @@ contract AuctionHost is ERC721Holder {
     /// @notice List all auctions ever created. ongoing + finalized
     /// @return summaries An array of AuctionSummary structs for all auctions.
     function listAllAuctions() external view returns (AuctionSummary[] memory) {
+        uint256 totalDomains = auctionTokenIDs.length + allAuctions.length;
+        AuctionSummary[] memory summaries = new AuctionSummary[](totalDomains);
+        for (uint256 i = 0; i < auctionTokenIDs.length; i++) {
+            summaries[i] = _computeSummary(auctionTokenIDs[i]);
+        }
+        for (uint256 j = 0; j < allAuctions.length; j++) {
+            summaries[auctionTokenIDs.length + j] = allAuctions[j];
+        }
+        return summaries;
+    }
+
+    /// @notice List all ongoing auctions.
+    /// @return summaries An array of AuctionSummary structs for ongoing auctions.
+    function listOngoingAuctions() external view returns (AuctionSummary[] memory) {
         uint256 totalDomains = auctionTokenIDs.length;
         AuctionSummary[] memory summaries = new AuctionSummary[](totalDomains);
         for (uint256 i = 0; i < totalDomains; i++) {
