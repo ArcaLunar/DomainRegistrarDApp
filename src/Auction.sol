@@ -22,7 +22,7 @@ contract BlindAuction is ReentrancyGuard {
     uint256 public auctionStart;
     uint256 public commitEnd;
     uint256 public revealEnd;
-    bool ended;
+    bool public ended;
 
     /* ========== MODIFIERS ========== */
 
@@ -170,6 +170,16 @@ contract BlindAuction is ReentrancyGuard {
     }
 
     /* ========== VIEW FUNCTIONS ========== */
+
+    function getPhase() external view returns (Phase) {
+        if (block.timestamp < commitEnd) {
+            return Phase.Commit;
+        } else if (block.timestamp < revealEnd) {
+            return Phase.Reveal;
+        } else {
+            return Phase.Ended;
+        }
+    }
 
     /* ========== HELPER FUNCTIONS ========== */
 
