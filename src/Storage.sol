@@ -32,8 +32,7 @@ contract DomainStorage is ERC721URIStorage {
     /// @notice Register a domain for a specific owner and returns the token ID.
     /// @param owner: The address of the domain owner.
     function registerDomainFor(address owner, string memory name) public validAddress(owner) returns (uint256) {
-        string memory normalized = DomainFormatter.normalize(name);
-        bytes32 key = keccak256(bytes(normalized));
+        (string memory normalized, bytes32 key) = DomainFormatter.getKey(name);
         require(domain_to_tokenID[key] == 0, "Domain already registered!");
 
         domainID++;
@@ -76,8 +75,7 @@ contract DomainStorage is ERC721URIStorage {
     /// @notice Resolve a domain name to its owner's address.
     /// @param name: The domain name to resolve.
     function resolve(string memory name) external view returns (address) {
-        string memory normalized = DomainFormatter.normalize(name);
-        bytes32 key = keccak256(bytes(normalized));
+        (, bytes32 key) = DomainFormatter.getKey(name);
         uint256 tokenID = domain_to_tokenID[key];
         require(tokenID != 0, "Domain not registered!");
         return ownerOf(tokenID);
@@ -100,8 +98,7 @@ contract DomainStorage is ERC721URIStorage {
     /// @param name: The domain name to query.
     /// @return tokenID: The token ID of the domain, or 0 if not registered.
     function queryIDByName(string memory name) public view returns (uint256) {
-        string memory normalized = DomainFormatter.normalize(name);
-        bytes32 key = keccak256(bytes(normalized));
+        (, bytes32 key) = DomainFormatter.getKey(name);
         return domain_to_tokenID[key];
     }
 
