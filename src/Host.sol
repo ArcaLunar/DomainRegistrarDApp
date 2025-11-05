@@ -57,6 +57,18 @@ contract AuctionHost is ERC721Holder {
         _;
     }
 
+    /// @notice Modifier to ensure an auction can be finalized.
+    modifier auctionFinalizable(uint256 tokenID) {
+        _updateSummaryFor(tokenID);
+        AuctionSummary memory summary = auctionsByID[tokenID];
+        require(summary.auction != address(0), "No auction found for this tokenID");
+
+        BlindAuction auction = BlindAuction(summary.auction);
+        require(auction.getPhase() == Phase.Ended, "Auction is not yet ended");
+        require(!summary.finalized, "Auction already been finalized");
+        _;
+    }
+
     /* ========== CONSTRUCTOR ========== */
 
     constructor() {
@@ -124,7 +136,33 @@ contract AuctionHost is ERC721Holder {
         auctionAddress = address(auction);
     }
 
-    
+    /// @notice Finalize an ended auction for a specified domain.
+    ///     Handles problems like no valid bids/no winner.
+    /// @param tokenID The token ID of the domain whose auction is to be finalized.
+    function finalizeAuction(uint256 tokenID) public auctionFinalizable(tokenID) {
+        AuctionSummary storage summary = auctionsByID[tokenID];
+        BlindAuction auction = BlindAuction(summary.auction);
+
+        bool success = auction.finishAuction();
+        if (success) {
+            require(summary.winner == auction.highestBidder(), "Winner mismatch after finalization"); // won't happen
+            domainStorage.transferDomain(address(this), summary.winner, tokenID);
+
+            emit AuctionFinalized(tokenID, summary.domain, summary.winner, summary.winningBid);
+        } else {
+            // no valid bids, return domain to beneficiary
+            domainStorage.transferDomain(address(this), summary.beneficiary, tokenID);
+
+            emit AuctionFinalized(tokenID, summary.domain, summary.beneficiary, 0);
+        }
+    }
+
+    /// @notice Finalize an ended auction for a specified domain by its name.
+    /// @param domain The domain name whose auction is to be finalized.
+    function finalizeAuction(string memory domain) public {
+        uint256 tokenID = domainStorage.queryIDByName(domain);
+        finalizeAuction(tokenID);
+    }
 
     /* ========== VIEW METHODS ========== */
 
