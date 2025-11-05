@@ -1,66 +1,27 @@
-## Foundry
+# Dev Project
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+## Dependency Install
 
-Foundry consists of:
-
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
-
-## Documentation
-
-https://book.getfoundry.sh/
-
-## Usage
-
-### Build
+To install necessary packages, run the following commands to install JS packages:
 
 ```shell
-$ forge build
+yarn install # or `npm install` if you use npm as package manager.
 ```
 
-### Test
+This project uses [`foundry`](https://getfoundry.sh/introduction/installation) toolchain for smart contract development and testing. Click on the link to install it.
+
+## Run Tests
+
+To run the tests, use the following command:
 
 ```shell
-$ forge test
+forge test
 ```
 
-### Format
+## Local Deployment
+
+To deploy the contracts locally, first run the following command to start a local blockchain:
 
 ```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
+anvil
 ```
