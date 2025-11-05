@@ -79,6 +79,13 @@ contract DomainStorage is ERC721URIStorage {
 		return reverse_records[owner];
 	}
 
+    /* ========== VIEW FUNCTIONS ========== */
+
+    /// @notice Get the total number of registered domains.
+    function totalDomains() external view returns (uint256) {
+        return domainID;
+    }
+
     /* ========== HELPER FUNCTIONS ========== */
 
     /// @notice Add a owner -> domain record.
