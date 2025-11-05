@@ -132,7 +132,7 @@ contract BlindAuction is ReentrancyGuard {
         if (highestBidder != address(0)) {
             (bool success,) = beneficiary.call{value: highestBid}("");
             require(success, "Transfer failed");
-            
+
             return true;
         } else {
             return false; // No valid bids were placed, return
@@ -142,7 +142,7 @@ contract BlindAuction is ReentrancyGuard {
     /// @notice Let bidders withdraw pending refunds.
     function withdraw() public nonReentrant {
         uint256 amount = pendingRefunds[msg.sender];
-        require(amount > 0, "No funds to withdraw");
+        if (amount == 0) return;
 
         // Reset the pending refund before sending to prevent re-entrancy attacks
         pendingRefunds[msg.sender] = 0;
@@ -150,6 +150,8 @@ contract BlindAuction is ReentrancyGuard {
         (bool success,) = payable(msg.sender).call{value: amount}("");
         require(success, "Transfer failed");
     }
+
+    /* ========== VIEW FUNCTIONS ========== */
 
     /* ========== HELPER FUNCTIONS ========== */
 
