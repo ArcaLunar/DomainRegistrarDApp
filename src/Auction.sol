@@ -69,9 +69,7 @@ contract BlindAuction is ReentrancyGuard {
     }
 
     /* ========== EVENTS ========== */
-    event AuctionCreated(uint256 indexed start, uint256 biddingTime, uint256 revealTime, address indexed beneficiary);
     event ReceivedBid(address indexed bidder, bytes32 blindedBid, uint256 deposit);
-    event AuctionEnded(address indexed winner, uint256 highestBid, uint256 endTime);
 
     /* ========== CONSTRUCTOR ========== */
 
@@ -84,8 +82,6 @@ contract BlindAuction is ReentrancyGuard {
 
         highestBid = 0;
         highestBidder = payable(address(0));
-
-        emit AuctionCreated(auctionStart, _biddingTime, _revealTime, beneficiary);
     }
 
     /* ========== FUNCTIONALITY METHODS ========== */
@@ -127,8 +123,6 @@ contract BlindAuction is ReentrancyGuard {
     ///     Note: This method handles the case where this auction fails.
     /// @return success Whether the auction was successfully finished (i.e. price > 0 and a valid winner)
     function finishAuction() external onlyAfter(revealEnd) notEnded returns (bool) {
-        emit AuctionEnded(highestBidder, highestBid, block.timestamp);
-
         if (highestBidder != address(0)) {
             (bool success,) = beneficiary.call{value: highestBid}("");
             require(success, "Transfer failed");
