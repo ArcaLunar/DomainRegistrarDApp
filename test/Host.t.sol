@@ -7,10 +7,12 @@ import {DomainStorage} from "../src/Storage.sol";
 import {BlindAuction} from "../src/Auction.sol";
 import {AuctionSummary} from "../src/utils/Summary.sol";
 import {Phase, RevealedBid} from "../src/utils/Structures.sol";
+import {AuctionHistory} from "../src/History.sol";
 
 contract HostTest is Test {
     AuctionHost host;
     DomainStorage domainStorage;
+    AuctionHistory auctionHistory;
     address payable constant BENEFICIARY = payable(address(0xBEEF));
     address payable constant OTHER_BENEFICIARY = payable(address(0xCAFE));
     address constant BIDDER_ONE = address(0xAAA1);
@@ -19,8 +21,10 @@ contract HostTest is Test {
     uint256 constant REVEAL_DURATION = 60;
 
     function setUp() public {
-        host = new AuctionHost();
-        domainStorage = host.domainStorage();
+        domainStorage = new DomainStorage();
+        auctionHistory = new AuctionHistory();
+        host = new AuctionHost(domainStorage, auctionHistory);
+        auctionHistory.transferHost(address(host));
     }
 
     function test_AdminCanDeclareDomain() public {
