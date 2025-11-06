@@ -7,6 +7,10 @@ const DEFAULTS = {
     RPC_URL: "http://localhost:8545",
     CONTRACT_ADDRESS: "",
     ALLOW_ORIGINS: "*",
+    CONTRACT_ABI_PATH: "",
+    AUCTION_CONTRACT_PATH: "",
+    AUCTION_HOST_ADDRESS: "",
+    WALLET_PRIVATE_KEY: "",
 };
 
 /**
