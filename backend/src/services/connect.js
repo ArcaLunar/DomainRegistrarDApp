@@ -16,10 +16,10 @@ let provider; // connect to blockchain provider
 let signer;
 let auctionHost; // connect to auction contract
 
-function getProvider() {
+function getProvider(privateKey = null) {
     if (provider) {
-        console.log("Provider and Signer has already been initialized");
-        return;
+        console.log("Provider and signer already initialized");
+        return provider;
     }
 
     const hasWindow = typeof window !== "undefined" && window.ethereum;
@@ -28,10 +28,7 @@ function getProvider() {
         console.log("No window.ethereum found. Initializing provider and signer for backend");
 
         provider = new JsonRpcProvider(env.RPC_URL);
-        const privateKey = env.WALLET_PRIVATE_KEY;
-        if (!privateKey) {
-            throw new Error("WALLET_PRIVATE_KEY is missing in backend/.env");
-        }
+        if (!privateKey) privateKey = env.WALLET_PRIVATE_KEY; // set a default key
         signer = new Wallet(privateKey, provider);
     } else {
         console.log("window.ethereum found. Initializing provider and signer for frontend");
@@ -39,14 +36,16 @@ function getProvider() {
         provider = new BrowserProvider(window.ethereum);
         signer = provider.getSigner();
     }
+
+    return provider;
 }
 
 /**
  * Ensure connection to AuctionHost contract
  * @returns {Object} An object containing the provider and `AuctionHost` instance.
  */
-function connectToAuctionHost() {
-    getProvider();
+function connectToAuctionHost(privateKey = null) {
+    getProvider(privateKey);
 
     if (!auctionHost) {
         const abiPath = env.CONTRACT_ABI_PATH; // guaranteed to exist
@@ -59,7 +58,8 @@ function connectToAuctionHost() {
             throw new Error("AUCTION_HOST_ADDRESS is missing in backend/.env");
         }
 
-        auctionHost = new Contract(env.AUCTION_HOST_ADDRESS, abi, provider);
+        const runner = signer ?? provider;
+        auctionHost = new Contract(env.AUCTION_HOST_ADDRESS, abi, runner);
     }
 
     return { provider, auctionHost };
@@ -72,8 +72,8 @@ function connectToAuctionHost() {
  * @returns The shared JSON-RPC provider and an instantiated contract interface for the auction.
  * @throws If the compiled auction ABI file cannot be found or read from disk.
  */
-function connectToAuction(address) {
-    getProvider();
+function connectToAuction(address, privateKey = null) {
+    getProvider(privateKey);
 
     let auctionContract;
     const abiPath = env.AUCTION_CONTRACT_PATH; // guaranteed to exist
@@ -82,8 +82,8 @@ function connectToAuction(address) {
     }
 
     const abi = JSON.parse(readFileSync(abiPath, "utf-8"));
-    const signerOrProvider = signer ?? provider;
-    auctionContract = new Contract(address, abi, signerOrProvider);
+    const runner = signer ?? provider;
+    auctionContract = new Contract(address, abi, runner);
 
     return { provider, auctionContract };
 }
