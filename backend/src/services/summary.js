@@ -1,22 +1,22 @@
-import { connectToAuctionHost } from "./connect.ts";
+import { connectToAuctionHost } from "./connect.js";
 
 /**
  * JavaScript class Interface for AuctionSummary as in Solidity.
  */
 class AuctionSummary {
-    tokenID: string;
-    domain: string;
-    owner: string;
-    auction_address: string;
-    beneficiary: string;
-    phase: Number | null;
-    finalized: boolean;
-    commitEnd: string;
-    revealEnd: string;
-    winner: string;
-    winningBid: string;
+    tokenID;
+    domain;
+    owner;
+    auction_address;
+    beneficiary;
+    phase;
+    finalized;
+    commitEnd;
+    revealEnd;
+    winner;
+    winningBid;
 
-    constructor(tokenID: any, domain: any, owner: any, auction: any, beneficiary: any, phase: any, finalized: any, commitEnd: any, revealEnd: any, winner: any, winningBid: any) {
+    constructor(tokenID, domain, owner, auction, beneficiary, phase, finalized, commitEnd, revealEnd, winner, winningBid) {
         this.tokenID = tokenID?.toString() ?? "0";
         this.domain = domain?.toString() ?? "";
         this.owner = owner?.toString() ?? "";
@@ -35,7 +35,7 @@ class AuctionSummary {
      * @param {*} summary - The raw auction summary from the contract.
      * @returns {Object} The formatted auction summary.
      */
-    static fromObject(summary: any): AuctionSummary {
+    static fromObject(summary) {
         return new AuctionSummary(
             summary.tokenId,
             summary.domain,
