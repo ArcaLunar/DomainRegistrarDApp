@@ -1,8 +1,8 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { existsSync, readFileSync } from "fs";
-import { Contract, JsonRpcProvider } from "ethers";
-import { loadEnv } from "../config/env.ts";
+import { Contract, JsonRpcProvider, BrowserProvider } from "ethers";
+import { loadEnv } from "../config/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,15 +12,29 @@ const env = loadEnv(path.join(__dirname, "../../.env"));
 /**
  * Initialize connection for display service
  */
-let provider: JsonRpcProvider; // connect to blockchain provider
-let auctionHost: Contract; // connect to auction contract
+let provider; // connect to blockchain provider
+let signer;
+let auctionHost; // connect to auction contract
+
+function getProvider() {
+    if (provider) return provider;
+
+    if (!window.ethereum) {
+        provider = new JsonRpcProvider(env.RPC_URL);
+        signer = new Wallet(env.WALLET_PRIVATE_KEY, provider);
+    } else {
+        provider = new BrowserProvider(window.ethereum);
+        signer = provider.getSigner();
+    }
+
+}
 
 /**
  * Ensure connection to AuctionHost contract
  * @returns {Object} An object containing the provider and `AuctionHost` instance.
  */
 function connectToAuctionHost() {
-    if (!provider) provider = new JsonRpcProvider(env.RPC_URL);
+    getProvider();
 
     if (!auctionHost) {
         const abiPath = env.CONTRACT_ABI_PATH; // guaranteed to exist
@@ -46,17 +60,17 @@ function connectToAuctionHost() {
  * @returns The shared JSON-RPC provider and an instantiated contract interface for the auction.
  * @throws If the compiled auction ABI file cannot be found or read from disk.
  */
-function connectToAuction(address: string) {
-    if (!provider) provider = new JsonRpcProvider(env.RPC_URL);
+function connectToAuction(address) {
+    getProvider();
 
-    let auctionContract: Contract;
+    let auctionContract;
     const abiPath = env.AUCTION_CONTRACT_PATH; // guaranteed to exist
     if (!existsSync(abiPath)) {
         throw new Error("BlindAuction ABI not found. Run `yarn compile` first.");
     }
 
     const abi = JSON.parse(readFileSync(abiPath, "utf-8"));
-    auctionContract = new Contract(address, abi, provider);
+    auctionContract = new Contract(address, abi, signer);
 
     return { provider, auctionContract };
 }
