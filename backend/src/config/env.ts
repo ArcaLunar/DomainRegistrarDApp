@@ -13,7 +13,7 @@ const DEFAULTS = {
  * Load environment variables from a .env file
  * @param {String} env_path 
  */
-function loadEnv(env_path) {
+function loadEnv(env_path: string | undefined) {
     const resolvedPath = env_path ? path.resolve(env_path) : path.join(process.cwd(), ".env");
 
     if (existsSync(resolvedPath)) dotenv.config({ path: resolvedPath });
