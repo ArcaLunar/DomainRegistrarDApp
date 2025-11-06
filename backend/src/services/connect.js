@@ -1,7 +1,7 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { existsSync, readFileSync } from "fs";
-import { Contract, JsonRpcProvider, BrowserProvider } from "ethers";
+import { Contract, JsonRpcProvider, BrowserProvider, Wallet } from "ethers";
 import { loadEnv } from "../config/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -17,16 +17,28 @@ let signer;
 let auctionHost; // connect to auction contract
 
 function getProvider() {
-    if (provider) return provider;
+    if (provider) {
+        console.log("Provider and Signer has already been initialized");
+        return;
+    }
 
-    if (!window.ethereum) {
+    const hasWindow = typeof window !== "undefined" && window.ethereum;
+
+    if (!hasWindow) {
+        console.log("No window.ethereum found. Initializing provider and signer for backend");
+
         provider = new JsonRpcProvider(env.RPC_URL);
-        signer = new Wallet(env.WALLET_PRIVATE_KEY, provider);
+        const privateKey = env.WALLET_PRIVATE_KEY;
+        if (!privateKey) {
+            throw new Error("WALLET_PRIVATE_KEY is missing in backend/.env");
+        }
+        signer = new Wallet(privateKey, provider);
     } else {
+        console.log("window.ethereum found. Initializing provider and signer for frontend");
+
         provider = new BrowserProvider(window.ethereum);
         signer = provider.getSigner();
     }
-
 }
 
 /**
@@ -70,7 +82,8 @@ function connectToAuction(address) {
     }
 
     const abi = JSON.parse(readFileSync(abiPath, "utf-8"));
-    auctionContract = new Contract(address, abi, signer);
+    const signerOrProvider = signer ?? provider;
+    auctionContract = new Contract(address, abi, signerOrProvider);
 
     return { provider, auctionContract };
 }
