@@ -90,4 +90,4 @@ function connectToAuction(address, privateKey = null) {
 }
 
 // Exporting for use in other modules
-export { connectToAuctionHost, connectToAuction, env };
+export { connectToAuctionHost, connectToAuction, env, getProvider };
