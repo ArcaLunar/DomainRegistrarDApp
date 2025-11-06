@@ -9,6 +9,7 @@
     "fs-extra": "^11.3.2",
     "solc": "^0.8.30"
   },
+  "type": "module",
   "scripts": {
     "compile": "yarn solcjs --bin --abi --include-path node_modules/ --base-path . --optimize -o ./build ./src/*.sol",
     "backend:start": "node backend/server.js",
