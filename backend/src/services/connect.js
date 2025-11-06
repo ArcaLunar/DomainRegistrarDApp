@@ -13,31 +13,30 @@ const env = loadEnv(path.join(__dirname, "../../.env"));
  * Initialize connection for display service
  */
 let provider; // connect to blockchain provider
-let signer;
-let auctionHost; // connect to auction contract
 
 function getProvider(privateKey = null) {
+    let signer;
+    const hasWindow = typeof window !== "undefined" && window.ethereum;
+
     if (provider) {
         console.log("Provider and signer already initialized");
-        return provider;
     }
 
-    const hasWindow = typeof window !== "undefined" && window.ethereum;
 
     if (!hasWindow) {
         console.log("No window.ethereum found. Initializing provider and signer for backend");
 
-        provider = new JsonRpcProvider(env.RPC_URL);
+        if (!provider) provider = new JsonRpcProvider(env.RPC_URL);
         if (!privateKey) privateKey = env.WALLET_PRIVATE_KEY; // set a default key
         signer = new Wallet(privateKey, provider);
     } else {
         console.log("window.ethereum found. Initializing provider and signer for frontend");
 
-        provider = new BrowserProvider(window.ethereum);
+        if (!provider) provider = new BrowserProvider(window.ethereum);
         signer = provider.getSigner();
     }
 
-    return provider;
+    return { provider, signer };
 }
 
 /**
@@ -45,7 +44,8 @@ function getProvider(privateKey = null) {
  * @returns {Object} An object containing the provider and `AuctionHost` instance.
  */
 function connectToAuctionHost(privateKey = null) {
-    getProvider(privateKey);
+    const { provider, signer } = getProvider(privateKey);
+    let auctionHost;
 
     if (!auctionHost) {
         const abiPath = env.CONTRACT_ABI_PATH; // guaranteed to exist
@@ -73,7 +73,8 @@ function connectToAuctionHost(privateKey = null) {
  * @throws If the compiled auction ABI file cannot be found or read from disk.
  */
 function connectToAuction(address, privateKey = null) {
-    getProvider(privateKey);
+    const { provider, signer } = getProvider(privateKey);
+    console.log(`Signer address: ${signer.getAddress()}`);
 
     let auctionContract;
     const abiPath = env.AUCTION_CONTRACT_PATH; // guaranteed to exist
@@ -89,4 +90,4 @@ function connectToAuction(address, privateKey = null) {
 }
 
 // Exporting for use in other modules
-export { connectToAuctionHost, connectToAuction };
+export { connectToAuctionHost, connectToAuction, env };
