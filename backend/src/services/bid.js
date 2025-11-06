@@ -32,6 +32,12 @@ async function commitBid(auctionAddress, amount, fake, secret) {
     return await tx.wait();
 }
 
+/**
+ * Reveals all bids to the auction.
+ * @param {*} auctionAddress address of the auction contract
+ * @param {*} bids array of bid objects with amount, fake, and secret
+ * @returns 
+ */
 async function revealBids(auctionAddress, bids) {
     const { auctionContract } = connectToAuction(auctionAddress);
 
@@ -45,10 +51,26 @@ async function revealBids(auctionAddress, bids) {
     return await tx.wait();
 }
 
+/**
+ * Withdraws the user's refund from the auction.
+ * @param {*} auctionAddress address of the auction contract
+ * @returns 
+ */
 async function withdrawRefund(auctionAddress) {
     const { auctionContract } = connectToAuction(auctionAddress);
     const tx = await auctionContract.withdraw();
     return await tx.wait();
 }
 
-export { commitBid, revealBids, withdrawRefund };
+/**
+ * Finalizes the auction and distributes funds.
+ * @param {*} auctionAddress address of the auction contract
+ * @returns 
+ */
+async function finalizeAuction(auctionAddress) {
+    const { auctionContract } = connectToAuction(auctionAddress);
+    const tx = await auctionContract.finalize();
+    return await tx.wait();
+}
+
+export { commitBid, revealBids, withdrawRefund, finalizeAuction };
