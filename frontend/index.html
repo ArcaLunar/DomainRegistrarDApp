@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test Page</title>
+  </head>
+  <body>
+    <!-- Load all registered domain -->
+    <h2>All Registered Domains</h2>
+    <div id="registered-domain-anchor"></div>
+    <script type="module" src="./scripts/registered.js"></script>
+
+    <!-- Query a domain for its onwer -->
+    <h2>Query Domain Owner</h2>
+    <div>
+      <input id="domain-input" placeholder="Enter domain name" />
+      <button id="domain-query-button">Query</button>
+
+      <p id="domain-owner-result">N/A</p>
+    </div>
+    <script type="module" src="./scripts/resolve.js"></script>
+
+    <!-- Query an address for all their domains -->
+    <h2>Query Address Domains</h2>
+    <div>
+      <input id="address-input" placeholder="Enter address" />
+      <button id="address-query-button">Query</button>
+
+      <p id="address-domains-result">N/A</p>
+    </div>
+    <script type="module" src="./scripts/reverse_resolve.js"></script>
+
+    <!-- List all auctions -->
+    <h2>All Auctions</h2>
+    <div id="all-auctions-anchor"></div>
+    <script type="module" src="./scripts/all_auctions.js"></script>
+  </body>
+</html>
