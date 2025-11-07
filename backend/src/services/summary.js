@@ -17,7 +17,7 @@ class AuctionSummary {
     winningBid;
 
     constructor(tokenID, domain, owner, auction, beneficiary, phase, finalized, commitEnd, revealEnd, winner, winningBid) {
-        this.tokenID = tokenID?.toString() ?? "0";
+        this.tokenID = tokenID?.toString();
         this.domain = domain?.toString() ?? "";
         this.owner = owner?.toString() ?? "";
         this.auction_address = auction?.toString() ?? "";
@@ -37,7 +37,7 @@ class AuctionSummary {
      */
     static fromObject(summary) {
         return new AuctionSummary(
-            summary.tokenId,
+            summary.tokenID,
             summary.domain,
             summary.owner,
             summary.auction,
