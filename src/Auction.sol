@@ -10,7 +10,7 @@ contract BlindAuction is ReentrancyGuard {
     // tracking bids by bidders' address
     mapping(address => Bid[]) public history;
     // track bidders
-    address[] private bidders;
+    address[] public bidders;
     // tracking pending refunds due to overbids
     mapping(address => uint256) public pendingRefunds;
     // beneficiary of the auction
