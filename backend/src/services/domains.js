@@ -4,8 +4,8 @@ import { connectToAuctionHost } from './connect.js';
  * Fetches the registered domain names.
  * @returns {Object[]} An array of objects containing domain names and their owners.
  */
-async function getRegisteredDomains() {
-    const { auctionHost } = connectToAuctionHost();
+async function getRegisteredDomains(runner = null) {
+    const { auctionHost } = await connectToAuctionHost(runner);
     const [domains, owners] = await auctionHost.listRegisteredDomains();
 
     return domains.map((domain, index) => ({
@@ -19,8 +19,8 @@ async function getRegisteredDomains() {
  * @param {*} domain - The domain name to resolve.
  * @returns {String} The owner's address associated with the domain name.
  */
-async function resolveDomain(domain) {
-    const { auctionHost } = connectToAuctionHost();
+async function resolveDomain(domain, runner = null) {
+    const { auctionHost } = await connectToAuctionHost(runner);
     const owner = await auctionHost.resolve(domain);
     return owner;
 }
@@ -30,8 +30,8 @@ async function resolveDomain(domain) {
  * @param {*} address - The user address to resolve.
  * @returns {String[]} The list of domain names associated with the user.
  */
-async function reverseResolveAddress(address) {
-    const { auctionHost } = connectToAuctionHost();
+async function reverseResolveAddress(address, runner = null) {
+    const { auctionHost } = await connectToAuctionHost(runner);
     const domains = await auctionHost.reverseResolve(address);
     return domains;
 }

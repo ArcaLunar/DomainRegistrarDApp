@@ -12,29 +12,12 @@ const env = loadEnv(path.join(__dirname, "../../.env"));
 /**
  * Initialize connection for display service
  */
-let provider; // connect to blockchain provider
 
-function getProvider(privateKey = null) {
-    let signer;
-    const hasWindow = typeof window !== "undefined" && window.ethereum;
-
-    if (provider) {
-        console.log("Provider and signer already initialized");
-    }
-
-
-    if (!hasWindow) {
-        console.log("No window.ethereum found. Initializing provider and signer for backend");
-
-        if (!provider) provider = new JsonRpcProvider(env.RPC_URL);
-        if (!privateKey) privateKey = env.WALLET_PRIVATE_KEY; // set a default key
-        signer = new Wallet(privateKey, provider);
-    } else {
-        console.log("window.ethereum found. Initializing provider and signer for frontend");
-
-        if (!provider) provider = new BrowserProvider(window.ethereum);
-        signer = provider.getSigner();
-    }
+async function getDefaultContext(privateKey = null) {
+    let provider, signer; // connect to blockchain provider
+    if (!provider) provider = new JsonRpcProvider(env.RPC_URL);
+    if (!privateKey) privateKey = env.WALLET_PRIVATE_KEY; // set a default key
+    if (!signer) signer = await provider.getSigner();
 
     return { provider, signer };
 }
@@ -43,12 +26,16 @@ function getProvider(privateKey = null) {
  * Ensure connection to AuctionHost contract
  * @returns {Object} An object containing the provider and `AuctionHost` instance.
  */
-function connectToAuctionHost(privateKey = null) {
-    const { provider, signer } = getProvider(privateKey);
+async function connectToAuctionHost(runner = null, privateKey = null) {
+    if (!runner) {
+        let { provider, signer } = await getDefaultContext(privateKey);
+        runner = signer ?? provider;
+    }
+
     let auctionHost;
 
     if (!auctionHost) {
-        const abiPath = env.CONTRACT_ABI_PATH; // guaranteed to exist
+        const abiPath = env.AUCTION_HOST_ABI_PATH; // guaranteed to exist
         if (!existsSync(abiPath)) {
             throw new Error("AuctionHost ABI not found. Run `yarn compile` first.");
         }
@@ -58,7 +45,6 @@ function connectToAuctionHost(privateKey = null) {
             throw new Error("AUCTION_HOST_ADDRESS is missing in backend/.env");
         }
 
-        const runner = signer ?? provider;
         auctionHost = new Contract(env.AUCTION_HOST_ADDRESS, abi, runner);
     }
 
@@ -66,15 +52,17 @@ function connectToAuctionHost(privateKey = null) {
 }
 
 /**
- * Connects to an auction smart contract using the configured provider and ABI.
- *
- * @param address - The on-chain address of the auction contract to connect to.
- * @returns The shared JSON-RPC provider and an instantiated contract interface for the auction.
- * @throws If the compiled auction ABI file cannot be found or read from disk.
+ * Connects to a specific auction smart contract.
+ * @param {string} address - The on-chain address of the auction contract to connect to.
+ * @param {*} runner - The signer or provider to use for the connection.
+ * @param {*} privateKey - The private key to use for the connection (if no runner is provided).
+ * @returns {Promise<{ provider: JsonRpcProvider, auctionContract: Contract }>} - The connected provider and auction contract.
  */
-function connectToAuction(address, privateKey = null) {
-    const { provider, signer } = getProvider(privateKey);
-    console.log(`Signer address: ${signer.getAddress()}`);
+async function connectToAuction(address, runner = null, privateKey = null) {
+    if (!runner) {
+        let { provider, signer } = await getProvider(privateKey);
+        runner = signer ?? provider;
+    }
 
     let auctionContract;
     const abiPath = env.AUCTION_CONTRACT_PATH; // guaranteed to exist
@@ -83,11 +71,10 @@ function connectToAuction(address, privateKey = null) {
     }
 
     const abi = JSON.parse(readFileSync(abiPath, "utf-8"));
-    const runner = signer ?? provider;
     auctionContract = new Contract(address, abi, runner);
 
     return { provider, auctionContract };
 }
 
 // Exporting for use in other modules
-export { connectToAuctionHost, connectToAuction, env, getProvider };
+export { connectToAuctionHost, connectToAuction, env, getDefaultContext };
