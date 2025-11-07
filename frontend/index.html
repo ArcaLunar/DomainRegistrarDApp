@@ -6,34 +6,110 @@
     <title>Test Page</title>
   </head>
   <body>
-    <!-- Load all registered domain -->
-    <h2>All Registered Domains</h2>
+    <!-- Get all registered domains -->
+    <h2>Registered Domains</h2>
     <div id="registered-domain-anchor"></div>
-    <script type="module" src="./scripts/registered.js"></script>
+    <script type="module" src="./scripts/display/registered.js"></script>
 
-    <!-- Query a domain for its onwer -->
-    <h2>Query Domain Owner</h2>
+    <!-- Forward Resolution -->
+    <h2>Resolve a Domain to its Owner</h2>
     <div>
-      <input id="domain-input" placeholder="Enter domain name" />
-      <button id="domain-query-button">Query</button>
-
-      <p id="domain-owner-result">N/A</p>
+      <input
+        type="text"
+        id="forward-domain-input"
+        placeholder="Enter domain name"
+      />
+      <button id="forward-resolve-button">Resolve</button>
+      <p id="forward-resolution-result">Waiting for Input...</p>
+      <script type="module" src="./scripts/query/forward.js"></script>
     </div>
-    <script type="module" src="./scripts/resolve.js"></script>
 
-    <!-- Query an address for all their domains -->
-    <h2>Query Address Domains</h2>
+    <!-- Reverse Resolution -->
+    <h2>Reverse Resolve an Owner to their Domains</h2>
     <div>
-      <input id="address-input" placeholder="Enter address" />
-      <button id="address-query-button">Query</button>
-
-      <p id="address-domains-result">N/A</p>
+      <input
+        type="text"
+        id="reverse-owner-input"
+        placeholder="Enter owner address"
+      />
+      <button id="reverse-resolve-button">Reverse Resolve</button>
+      <p id="reverse-resolution-result">Waiting for Input...</p>
+      <script type="module" src="./scripts/query/reverse.js"></script>
     </div>
-    <script type="module" src="./scripts/reverse_resolve.js"></script>
 
-    <!-- List all auctions -->
+    <!-- List All Auctions -->
     <h2>All Auctions</h2>
     <div id="all-auctions-anchor"></div>
-    <script type="module" src="./scripts/all_auctions.js"></script>
+    <script type="module" src="./scripts/query/all_auctions.js"></script>
+
+    <!-- Bid on Auctions -->
+    <h2>Bid on Auctions</h2>
+    <div>
+      <p>
+        Auction Address:
+        <input
+          type="text"
+          id="bid-auction-input"
+          placeholder="Enter auction address"
+        />
+      </p>
+
+      <p>
+        Amount to Bid:
+        <input
+          type="text"
+          id="bid-amount-input"
+          placeholder="Enter bid amount in ETH"
+        />
+      </p>
+
+      <p><input type="checkbox" id="bid-fake-input" /> Fake bid</p>
+
+      <p>
+        Secret:
+        <input type="text" id="bid-secret-input" placeholder="Secret" />
+      </p>
+
+      <button id="bid-button">Place Bid</button>
+
+      <script type="module" src="./scripts/mutate/bid.js"></script>
+
+      <div id="bid-output"></div>
+    </div>
+
+    <!-- Reveal Bids -->
+    <h2>Reveal Bids</h2>
+    <p>
+      <input
+        type="text"
+        id="reveal-auction-input"
+        placeholder="Auction Address"
+      />
+    </p>
+    <button id="reveal-bids-button">Reveal Bids for My Auctions</button>
+    <script type="module" src="./scripts/mutate/reveal.js"></script>
+    <div id="reveal-output"></div>
+
+    <!-- Withdraw Funds -->
+    <h2>Withdraw Funds</h2>
+    <input
+      type="text"
+      id="withdraw-auction-input"
+      placeholder="Auction Address"
+    />
+    <button id="withdraw-button">Withdraw My Funds</button>
+    <script type="module" src="./scripts/mutate/withdraw.js"></script>
+    <div id="withdraw-output"></div>
+
+    <!-- Finalize Auction -->
+    <h2>Finalize Auction</h2>
+    <input
+      type="text"
+      id="finalize-auction-input"
+      placeholder="Auction's TokenID"
+    />
+    <button id="finalize-auction-button">Finalize Auction</button>
+    <div id="finalize-output"></div>
+    <script type="module" src="./scripts/mutate/finalize.js"></script>
   </body>
 </html>
