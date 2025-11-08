@@ -9,8 +9,7 @@ import {AuctionHistory} from "../src/History.sol";
 contract AuctionHostScript is Script {
     AuctionHost public host;
 
-    function setUp() public {
-    }
+    function setUp() public {}
 
     function run() public {
         vm.startBroadcast();
@@ -42,6 +41,7 @@ contract InitializedAuctionHostScript is Script {
 
         for (uint256 i = 0; i < domains.length; i++) {
             host.declareDomain(domains[i]);
+            host.createAuctionFor(payable(address(host)), domains[i], 300, 120);
         }
 
         vm.stopBroadcast();
