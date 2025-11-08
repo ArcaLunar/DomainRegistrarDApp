@@ -11,7 +11,7 @@ contract AuctionHistory {
     mapping(uint256 => AuctionSummary) public auctionsByID; // tokenID => summary of ongoing auction
     uint256[] public auctionTokenIDs; // list of tokenIDs with ongoing auctions
     AuctionSummary[] public allAuctions;
-    address public hostAddress;
+    address payable public hostAddress;
 
     /* ========== EVENTS ========== */
 
@@ -25,7 +25,7 @@ contract AuctionHistory {
 
     /* ========== CONSTRUCTOR ========== */
     constructor() {
-        hostAddress = msg.sender;
+        hostAddress = payable(msg.sender);
     }
 
     /* ========== FUNCTIONALITY METHODS ========== */
@@ -45,7 +45,7 @@ contract AuctionHistory {
     function transferHost(address newHost) external onlyHost {
         require(newHost != address(0), "Invalid host address");
         address previous = hostAddress;
-        hostAddress = newHost;
+        hostAddress = payable(newHost);
         emit HostTransferred(previous, newHost);
     }
 
