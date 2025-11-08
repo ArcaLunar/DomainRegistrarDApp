@@ -7,7 +7,10 @@ async function fetchRegisteredDomains() {
     console.log("Fetching registered domains from auction host:", auctionHost);
     const [domains, owners] = await auctionHost.listRegisteredDomains();
     console.log("Registered Domains:", domains);
-    return domains.map((domain, index) => ({ domain, owner: owners[index] }));
+    return domains.map((domain, index) => ({
+        domain,
+        owner: CONFIG.AUCTION_HOST_ADDRESS.toLowerCase() === owners[index].toLowerCase() ? "unregistered" : owners[index]
+    }));
 }
 
 function displayRegisteredDomains(domains) {

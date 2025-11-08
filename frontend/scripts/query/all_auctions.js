@@ -6,6 +6,7 @@ import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.m
 async function allAuctionsQuery() {
     const { auctionHost } = await connectToHost();
     const allAuctions = await auctionHost.listAllAuctions();
+    console.log("All Auctions:", allAuctions);
     return allAuctions;
 }
 
