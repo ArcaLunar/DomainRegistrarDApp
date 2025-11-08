@@ -27,7 +27,7 @@ wait_for_rpc() {
 
 trap cleanup INT TERM EXIT
 
-anvil --block-time 12 &
+anvil &
 PIDS+=($!)
 
 wait_for_rpc "http://127.0.0.1:8545"

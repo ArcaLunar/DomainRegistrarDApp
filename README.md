@@ -25,3 +25,5 @@ To deploy the contracts locally, first run the following command to start a loca
 ```shell
 anvil
 ```
+
+And then, open another terminal and run the deployment cmd

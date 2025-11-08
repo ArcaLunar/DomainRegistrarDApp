@@ -41,7 +41,7 @@ contract InitializedAuctionHostScript is Script {
 
         for (uint256 i = 0; i < domains.length; i++) {
             host.declareDomain(domains[i]);
-            host.createAuctionFor(payable(address(host)), domains[i], 300, 120);
+            host.createAuctionFor(payable(address(host)), domains[i], 150, 120);
         }
 
         vm.stopBroadcast();
