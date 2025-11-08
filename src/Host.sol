@@ -15,6 +15,10 @@ contract AuctionHost is ERC721Holder {
     address public immutable admin;
     AuctionHistory auctionHistory;
 
+    receive() external payable {
+        // Accept proceeds from finalized auctions.
+    }
+
     /* ========== EVENTS ========== */
 
     event AuctionCreated(
